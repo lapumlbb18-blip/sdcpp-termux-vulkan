@@ -1,0 +1,35 @@
+#version 450
+// Test 04e: conv 3×3 direct v3 — v2 + 4 acumuladores independientes (ILP)
+// Oculta la latencia de la cadena FP de sum (v2 era latency-bound).
+// cin debe ser múltiplo de 4.
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, std430) readonly  buffer Inp { float v[]; } inp;
+layout(set = 0, binding = 1, std430) readonly  buffer Wt  { float w[]; } wt;
+layout(set = 0, binding = 2, std430) writeonly buffer Out { float o[]; } outb;
+
+layout(push_constant) uniform PC { uint w; uint h; uint cin; uint cout; } pc;
+
+void main(){
+    uint x = gl_GlobalInvocationID.x;
+    uint y = gl_GlobalInvocationID.y;
+    uint oc = gl_GlobalInvocationID.z;
+    if (x >= pc.w || y >= pc.h || oc >= pc.cout) return;
+    float s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+    for (uint ky = 0u; ky < 3u; ky++)
+    for (uint kx = 0u; kx < 3u; kx++){
+        int ix = int(x) + int(kx) - 1;
+        int iy = int(y) + int(ky) - 1;
+        ix = clamp(ix, 0, int(pc.w) - 1);
+        iy = clamp(iy, 0, int(pc.h) - 1);
+        uint src = (uint(iy) * pc.w + uint(ix)) * pc.cin;
+        uint k = (ky * 3u + kx) * pc.cin;
+        for (uint ic = 0u; ic < pc.cin; ic += 4u){
+            s0 += inp.v[src + ic]      * wt.w[(k + ic)      * pc.cout + oc];
+            s1 += inp.v[src + ic + 1u] * wt.w[(k + ic + 1u) * pc.cout + oc];
+            s2 += inp.v[src + ic + 2u] * wt.w[(k + ic + 2u) * pc.cout + oc];
+            s3 += inp.v[src + ic + 3u] * wt.w[(k + ic + 3u) * pc.cout + oc];
+        }
+    }
+    outb.o[(y * pc.w + x) * pc.cout + oc] = (s0 + s1) + (s2 + s3);
+}

@@ -1,0 +1,31 @@
+#version 450
+// Test 04c: conv 3×3 direct — 1 hilo = 1 píxel de salida, bucle oc completo
+// Mismas entradas/pesos que el camino im2col+GEMM (mismos índices de peso)
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(set = 0, binding = 0, std430) readonly  buffer Inp { float v[]; } inp;
+layout(set = 0, binding = 1, std430) readonly  buffer Wt  { float w[]; } wt;
+layout(set = 0, binding = 2, std430) writeonly buffer Out { float o[]; } outb;
+
+layout(push_constant) uniform PC { uint w; uint h; uint cin; uint cout; } pc;
+
+void main(){
+    uint x = gl_GlobalInvocationID.x;
+    uint y = gl_GlobalInvocationID.y;
+    if (x >= pc.w || y >= pc.h) return;
+    for (uint oc = 0u; oc < pc.cout; oc++){
+        float sum = 0.0;
+        for (uint ky = 0u; ky < 3u; ky++)
+        for (uint kx = 0u; kx < 3u; kx++){
+            int ix = int(x) + int(kx) - 1;
+            int iy = int(y) + int(ky) - 1;
+            ix = clamp(ix, 0, int(pc.w) - 1);
+            iy = clamp(iy, 0, int(pc.h) - 1);
+            uint src = (uint(iy) * pc.w + uint(ix)) * pc.cin;
+            uint k = (ky * 3u + kx) * pc.cin;      // tap*cin
+            for (uint ic = 0u; ic < pc.cin; ic++)
+                sum += inp.v[src + ic] * wt.w[(k + ic) * pc.cout + oc];
+        }
+        outb.o[(y * pc.w + x) * pc.cout + oc] = sum;
+    }
+}

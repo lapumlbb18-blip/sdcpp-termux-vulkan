@@ -1,0 +1,26 @@
+#version 450
+// Pico ALU FP32: 16 cadenas independientes de FMA en registros (más que las 8
+// del test previo para no quedar limitado por latencia de la ALU).
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0, std430) writeonly buffer Out { float outp[]; };
+layout(push_constant) uniform PC { uint iters; uint nthreads; } pc;
+
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= pc.nthreads) return;
+    float m = 1.000001f + float(id & 1023) * 1e-7f;   // crecimiento acotado
+    float b = float(id) * 1e-5f;
+    float v0 = 1.0f + b,  v1 = 2.0f + b,  v2 = 3.0f + b,  v3 = 4.0f + b;
+    float v4 = 5.0f + b,  v5 = 6.0f + b,  v6 = 7.0f + b,  v7 = 8.0f + b;
+    float v8 = 9.0f + b,  v9 = 10.0f + b, v10 = 11.0f + b, v11 = 12.0f + b;
+    float v12 = 13.0f + b, v13 = 14.0f + b, v14 = 15.0f + b, v15 = 16.0f + b;
+    float c = 1e-7f;
+    for (uint i = 0; i < pc.iters; i++) {
+        v0 = v0 * m + c;  v1 = v1 * m + c;  v2 = v2 * m + c;  v3 = v3 * m + c;
+        v4 = v4 * m + c;  v5 = v5 * m + c;  v6 = v6 * m + c;  v7 = v7 * m + c;
+        v8 = v8 * m + c;  v9 = v9 * m + c;  v10 = v10 * m + c; v11 = v11 * m + c;
+        v12 = v12 * m + c; v13 = v13 * m + c; v14 = v14 * m + c; v15 = v15 * m + c;
+    }
+    outp[id] = v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 +
+               v8 + v9 + v10 + v11 + v12 + v13 + v14 + v15;
+}

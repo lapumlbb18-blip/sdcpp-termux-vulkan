@@ -1,0 +1,98 @@
+#version 450
+// Test 03: ray marching SDF — 1 píxel por invocación, ALU-bound
+// Escena: suelo + esfera + caja + toro + esferas pequeñas
+// Coste controlado por push constant `steps` (64/128/256 en las corridas)
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, std430) writeonly buffer Out { vec4 px[]; } outbuf;
+
+layout(push_constant) uniform PC { uint w; uint h; uint steps; } pc;
+
+float sdSphere(vec3 p, float r){ return length(p) - r; }
+float sdBox(vec3 p, vec3 b){ vec3 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+float sdTorus(vec3 p, vec2 t){ vec2 q = vec2(length(p.xz) - t.x, p.y);
+    return length(q) - t.y; }
+
+float map(vec3 p){
+    float d = p.y;                                    // suelo en y=0
+    d = min(d, sdSphere(p - vec3(0.0, 0.6, 0.0), 0.6));
+    d = min(d, sdBox(p - vec3(1.8, 0.5, -1.2), vec3(0.5)));
+    d = min(d, sdTorus(p - vec3(-1.8, 0.25, -1.0), vec2(0.7, 0.25)));
+    d = min(d, sdSphere(p - vec3(-0.9, 0.35, 1.3), 0.35));
+    d = min(d, sdBox(p - vec3(0.6, 0.3, 1.9), vec3(0.3)));
+    return d;
+}
+
+vec3 calcNormal(vec3 p){
+    const vec2 e = vec2(0.0015, 0.0);
+    return normalize(vec3(
+        map(p + e.xyy) - map(p - e.xyy),
+        map(p + e.yxy) - map(p - e.yxy),
+        map(p + e.yyx) - map(p - e.yyx)));
+}
+
+float softShadow(vec3 ro, vec3 rd){
+    float res = 1.0, t = 0.05;
+    for (int i = 0; i < 32; i++){
+        float h = map(ro + rd * t);
+        res = min(res, 10.0 * h / t);
+        t += clamp(h, 0.02, 0.5);
+        if (res < 0.005 || t > 12.0) break;
+    }
+    return clamp(res, 0.0, 1.0);
+}
+
+float calcAO(vec3 p, vec3 n){
+    float occ = 0.0, sca = 1.0;
+    for (int i = 0; i < 5; i++){
+        float h = 0.02 + 0.12 * float(i);
+        float d = map(p + n * h);
+        occ += (h - d) * sca;
+        sca *= 0.85;
+    }
+    return clamp(1.0 - 2.5 * occ, 0.0, 1.0);
+}
+
+void main(){
+    ivec2 pix = ivec2(gl_GlobalInvocationID.xy);
+    if (pix.x >= int(pc.w) || pix.y >= int(pc.h)) return;
+    vec2 uv = (2.0 * vec2(pix) - vec2(pc.w, pc.h)) / float(pc.h);
+
+    vec3 ro = vec3(0.0, 2.2, 6.0);
+    vec3 ta = vec3(0.0, 0.4, 0.0);
+    vec3 cw = normalize(ta - ro);
+    vec3 cu = normalize(cross(cw, vec3(0.0, 1.0, 0.0)));
+    vec3 cv = cross(cu, cw);
+    vec3 rd = normalize(uv.x * cu + uv.y * cv + 1.6 * cw);
+
+    float t = 0.0; bool hit = false;
+    for (uint i = 0u; i < pc.steps; i++){
+        float h = map(ro + rd * t);
+        if (h < 0.0015 * t) { hit = true; break; }
+        t += h;
+        if (t > 40.0) break;
+    }
+
+    vec3 col;
+    if (!hit){
+        col = mix(vec3(0.55, 0.7, 0.95), vec3(0.08, 0.12, 0.25),
+                  clamp(rd.y * 1.4 + 0.3, 0.0, 1.0));
+    } else {
+        vec3 pos = ro + rd * t;
+        vec3 n = calcNormal(pos);
+        vec3 lig = normalize(vec3(-0.5, 0.8, -0.3));
+        float dif = clamp(dot(n, lig), 0.0, 1.0);
+        float sha = softShadow(pos + n * 0.01, lig);
+        float ao = calcAO(pos, n);
+        float sky = clamp(0.5 + 0.5 * n.y, 0.0, 1.0);
+        vec3 lin = vec3(1.0, 0.9, 0.75) * 2.2 * dif * sha
+                 + vec3(0.25, 0.35, 0.5) * 1.2 * sky * ao;
+        vec3 mat = mix(vec3(0.32, 0.34, 0.36), vec3(0.7, 0.35, 0.2),
+                       step(0.5, fract(pos.x * 0.5 + pos.z * 0.5)));
+        col = mat * lin;
+        col = col / (col + vec3(0.6));
+        col = pow(col, vec3(1.0 / 2.2));
+    }
+    outbuf.px[pix.y * int(pc.w) + pix.x] = vec4(col, 1.0);
+}

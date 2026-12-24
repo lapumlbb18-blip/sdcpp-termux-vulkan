@@ -1,0 +1,121 @@
+diff --git a/docs/README.md b/docs/README.md
+index 5490146..172dc64 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -46,4 +46,6 @@ For the project overview and supported models, see the [project README](../READM
+ - [Position embedding cache](development/pe_cache.md)
+ - [PuLID implementation and validation](development/pulid.md)
+ - [Qwen Image 2.1 prefix cache internals](development/qwen_image_prefix_cache.md)
++- [Session report: NitroFusion / SDXS evaluation on Vulkan (Termux)](development/sesion_clave.md)
++- [Session analysis (MiMo/OpenCode)](development/analisis_mimo_opencode.md)
+ - [Contribution guidelines](../CONTRIBUTING.md)
+diff --git a/docs/build.md b/docs/build.md
+index 1533cfb..c2923fa 100644
+--- a/docs/build.md
++++ b/docs/build.md
+@@ -239,6 +239,8 @@ cmake --build . --config Release
+ 
+ ## Build with Vulkan
+ 
++Requires a Vulkan 1.1+ device and driver (tested on Mali-G57, Vulkan 1.1).
++
+ Install Vulkan SDK from https://www.lunarg.com/vulkan-sdk/.
+ On Ubuntu, install the Vulkan development packages and SPIR-V headers:
+ 
+diff --git a/docs/models/esrgan.md b/docs/models/esrgan.md
+index 3d1a589..201ca27 100644
+--- a/docs/models/esrgan.md
++++ b/docs/models/esrgan.md
+@@ -1,22 +1,55 @@
+ # ESRGAN and MoSR
+ 
+-ESRGAN and compatible MoSR weights upscale generated images. Pass the chosen
+-upscaler with `--upscale-model`.
++ESRGAN and compatible MoSR weights upscale generated images or standalone
++image files. Pass the chosen upscaler with `--upscale-model`.
+ 
+ ## Model files
+ 
+ | Component | Weights and downloads | CLI option | Requirement |
+ | --- | --- | --- | --- |
+-| Base model | [Stable Diffusion checkpoint](sd.md) | `-m` / `--model` | Required for generation below |
+-| ESRGAN upscaler | [RealESRGAN_x4plus_anime_6B.pth](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth) | `--upscale-model` | Choose a compatible upscaler |
++| Base model | [Stable Diffusion checkpoint](sd.md) | `-m` / `--model` | Required for generation; not needed for standalone `-M upscale` |
++| ESRGAN photo | [RealESRGAN_x4plus.pth](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth) | `--upscale-model` | Photographic images |
++| ESRGAN anime | [RealESRGAN_x4plus_anime_6B.pth](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth) | `--upscale-model` | Anime/illustration only |
++| ESRGAN general | [realesr-general-x4v3.pth](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth) | `--upscale-model` | General scenes, smallest weights |
+ | MoSR upscaler | [4xNomos2_hq_mosr.pth](https://github.com/Phhofm/models/releases/download/4xNomos2_hq_mosr/4xNomos2_hq_mosr.pth) | `--upscale-model` | Alternative; requires the PixelShuffle upsampler |
+ 
++The output scale is fixed by the chosen weights (for example ×2 or ×4); the
++output size is the input size times that scale. Select the upscaler for the
++image content: photo weights on anime or illustration inputs (and the reverse)
++produce color shifts and detail artifacts.
++
+ ## Usage
+ 
+ CLI examples use the [shared path and shell conventions](README.md#example-conventions).
+ 
+ ### CLI
+ 
++Upscale an existing image without a generation model (standalone mode):
++
++**Windows (PowerShell)**
++
++```powershell
++.\bin\Release\sd-cli.exe `
++  -M upscale `
++  -i input.png `
++  --upscale-model ..\models\upscale_models\RealESRGAN_x4plus.pth `
++  --upscale-tile-size 128 `
++  -o output.png
++```
++
++**Linux/macOS**
++
++```sh
++./bin/sd-cli \
++  -M upscale \
++  -i input.png \
++  --upscale-model ../models/upscale_models/RealESRGAN_x4plus.pth \
++  --upscale-tile-size 128 \
++  -o output.png
++```
++
++Upscale the generated image as part of generation (hires fix):
++
+ **Windows (PowerShell)**
+ 
+ ```powershell
+@@ -35,6 +68,13 @@ CLI examples use the [shared path and shell conventions](README.md#example-conve
+   -p "a lovely cat"
+ ```
+ 
++### Upscale options
++
++| Option | Default | Notes |
++| --- | --- | --- |
++| `--upscale-tile-size` | 128 | Tile size in pixels; smaller tiles reduce peak memory at the cost of speed |
++| `--upscale-repeats` | 1 | Number of consecutive upscale passes; each pass applies the model scale again |
++
+ ## Notes and limitations
+ 
+ RGBA output retains its alpha channel during model upscaling and hires fix.
+diff --git a/ggml b/ggml
+--- a/ggml
++++ b/ggml
+@@ -1 +1 @@
+-Subproject commit eeda9ec48fc84a3df0bb9dcc19ae9053075a2539
++Subproject commit eeda9ec48fc84a3df0bb9dcc19ae9053075a2539-dirty
+diff --git a/src/core/vulkan/CMakeLists.txt b/src/core/vulkan/CMakeLists.txt
+index 19367d4..34cabb4 100644
+--- a/src/core/vulkan/CMakeLists.txt
++++ b/src/core/vulkan/CMakeLists.txt
+@@ -29,7 +29,7 @@ function(sd_vulkan_shader NAME SHADER ENABLED)
+     if(ENABLED)
+         set(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/shaders/${SHADER}.comp")
+         set(SPV "${SD_VULKAN_GENERATED}/${NAME}.spv")
+-        set(ENV vulkan1.2)
++        set(ENV vulkan1.1)
+         if(NAME MATCHES "_cm2$")
+             set(ENV vulkan1.3)
+         endif()

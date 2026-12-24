@@ -1,0 +1,33 @@
+#version 450
+// Test 04b: GEMM [M×K]·[K×N] tiled 32×16 (k-tile 32) — igual que Test 01
+// M = H·W, K = 9·Cin, N = Cout
+layout(local_size_x = 32, local_size_y = 16) in;
+
+layout(set = 0, binding = 0, std430) readonly  buffer A { float a[]; };
+layout(set = 0, binding = 1, std430) readonly  buffer B { float b[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer C { float c[]; };
+
+layout(push_constant) uniform PC { uint m; uint k; uint n; } pc;
+
+shared float As[16][32];
+shared float Bs[32][32];
+
+void main(){
+    ivec2 tid = ivec2(gl_LocalInvocationID.xy);
+    ivec2 bid = ivec2(gl_WorkGroupID.xy);
+    int M = int(pc.m), K = int(pc.k), N = int(pc.n);
+    int col = bid.x * 32 + tid.x;
+    int row = bid.y * 16 + tid.y;
+    float sum = 0.0;
+    int tiles = K / 32;
+    for (int t = 0; t < tiles; t++) {
+        As[tid.y][tid.x]    = a[row * K + t * 32 + tid.x];
+        Bs[tid.y][tid.x]    = b[(t * 32 + tid.y)      * N + col];
+        Bs[16 + tid.y][tid.x] = b[(t * 32 + 16 + tid.y) * N + col];
+        barrier();
+        for (int kk = 0; kk < 32; kk++)
+            sum += As[tid.y][kk] * Bs[kk][tid.x];
+        barrier();
+    }
+    c[row * N + col] = sum;
+}

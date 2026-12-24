@@ -1,0 +1,31 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+// Pico ALU FP16: mismo patrón que alucap_f32 (16 cadenas, m acotado).
+// Requiere shaderFloat16 habilitado. glslc no admite sufijo 'h'.
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0, std430) writeonly buffer Out { float outp[]; };
+layout(push_constant) uniform PC { uint iters; uint nthreads; } pc;
+
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= pc.nthreads) return;
+    float16_t m = float16_t(1.000001f + float(id & 1023) * 1e-7f);
+    float16_t b = float16_t(float(id) * 1e-5f);
+    float16_t c = float16_t(1e-7f);
+    float16_t v0 = float16_t(1.0f) + b,  v1 = float16_t(2.0f) + b;
+    float16_t v2 = float16_t(3.0f) + b,  v3 = float16_t(4.0f) + b;
+    float16_t v4 = float16_t(5.0f) + b,  v5 = float16_t(6.0f) + b;
+    float16_t v6 = float16_t(7.0f) + b,  v7 = float16_t(8.0f) + b;
+    float16_t v8 = float16_t(9.0f) + b,  v9 = float16_t(10.0f) + b;
+    float16_t v10 = float16_t(11.0f) + b, v11 = float16_t(12.0f) + b;
+    float16_t v12 = float16_t(13.0f) + b, v13 = float16_t(14.0f) + b;
+    float16_t v14 = float16_t(15.0f) + b, v15 = float16_t(16.0f) + b;
+    for (uint i = 0; i < pc.iters; i++) {
+        v0 = v0 * m + c;  v1 = v1 * m + c;  v2 = v2 * m + c;  v3 = v3 * m + c;
+        v4 = v4 * m + c;  v5 = v5 * m + c;  v6 = v6 * m + c;  v7 = v7 * m + c;
+        v8 = v8 * m + c;  v9 = v9 * m + c;  v10 = v10 * m + c; v11 = v11 * m + c;
+        v12 = v12 * m + c; v13 = v13 * m + c; v14 = v14 * m + c; v15 = v15 * m + c;
+    }
+    outp[id] = float(v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 +
+                     v8 + v9 + v10 + v11 + v12 + v13 + v14 + v15);
+}

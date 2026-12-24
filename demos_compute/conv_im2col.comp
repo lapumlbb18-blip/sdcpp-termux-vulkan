@@ -1,0 +1,25 @@
+#version 450
+// Test 04a: im2col — [H·W, 9·Cin] desde input [H·W·Cin] (frontera clamp)
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) readonly  buffer Inp { float v[]; } inp;
+layout(set = 0, binding = 1, std430) writeonly buffer Mat { float m[]; } mat;
+
+layout(push_constant) uniform PC { uint w; uint h; uint cin; } pc;
+
+void main(){
+    uint id = gl_GlobalInvocationID.x;
+    uint npx = pc.w * pc.h;
+    if (id >= npx * 9u) return;
+    uint px = id / 9u;
+    uint tap = id % 9u;
+    uint y = px / pc.w, x = px % pc.w;
+    int ix = int(x) + int(tap % 3u) - 1;
+    int iy = int(y) + int(tap / 3u) - 1;
+    ix = clamp(ix, 0, int(pc.w) - 1);
+    iy = clamp(iy, 0, int(pc.h) - 1);
+    uint src = (uint(iy) * pc.w + uint(ix)) * pc.cin;
+    uint dst = (px * 9u + tap) * pc.cin;
+    for (uint ic = 0u; ic < pc.cin; ic++)
+        mat.m[dst + ic] = inp.v[src + ic];
+}
