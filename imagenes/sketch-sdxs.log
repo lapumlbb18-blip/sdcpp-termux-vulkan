@@ -1,0 +1,66 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] loading model from 'models/sdxs-512-tinySDdistilled_Q8_0.gguf' --- diffusion_engine.cpp:690
+[I] load models/sdxs-512-tinySDdistilled_Q8_0.gguf using gguf format --- model_loader.cpp:220
+[I] Version: SDXS (512-DS)  --- diffusion_engine.cpp:982
+[I] auto-fit plan: --- backend_fit.cpp:335
+[I]   devices: --- backend_fit.cpp:336
+[I]     Vulkan0      Mali-G57 MC2                     free   7713 MiB, budget   7201 MiB --- backend_fit.cpp:340
+[I]     RAM          free   3945 MiB, params budget   1897 MiB --- backend_fit.cpp:346
+[I]   compute-device weight cache priority: diffusion > te > vae --- backend_fit.cpp:348
+[I]   components (params: compute device -> RAM -> other GPU -> disk): --- backend_fit.cpp:349
+[I]     DiT          params    487 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     Conditioner  params    158 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     VAE          params      4 MiB, compute reserve  1024 MiB -> compute CPU, params cpu --- backend_fit.cpp:360
+[I] auto-fit: --backend "vae=cpu,vulkan0" --params-backend "vae=cpu" --- backend_fit.cpp:489
+[I] Weight type stat:                      f16: 401  |    q8_0: 209   --- diffusion_engine.cpp:1560
+[I] Conditioner weight type stat:          f16: 99   |    q8_0: 97    --- diffusion_engine.cpp:1561
+[I] Diffusion model weight type stat:      f16: 168  |    q8_0: 112   --- diffusion_engine.cpp:1562
+[I] VAE weight type stat:              --- diffusion_engine.cpp:1563
+[I] using mmap for 'models/sdxs-512-tinySDdistilled_Q8_0.gguf' --- model_loader.cpp:937
+[I] using TAE for encoding / decoding --- model_builders.cpp:223
+[W] flash attention auto: Vulkan0 -> off (probe time budget exhausted) --- flash_attn.cpp:95
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:70
+[I] conv2d direct auto: Vulkan0 -> off (probe: im2col 16.376 ms, direct 28.622 ms) --- conv_direct.cpp:83
+[I] conv3d direct auto: Vulkan0 -> off (probe: im2col 37.772 ms, direct 55.824 ms) --- conv_direct.cpp:83
+[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:90
+[I] conv3d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:90
+[I] total params memory size = 651.92MB (VRAM 647.24MB, RAM 4.67MB): text_encoders 159.13MB(VRAM), diffusion_model 488.12MB(VRAM), vae 4.67MB(RAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1445
+[I] running in eps-prediction mode --- diffusion_engine.cpp:1474
+[I] preprocess init[0]: 512x512 crop=(0,0,512,512) resize=512x512 pad=(0,0) output=512x512 filter=auto(0) antialias=false --- image_preprocess.cpp:304
+[I] generate_image 512x512 --- image.cpp:954
+[I] get_sigmas with discrete scheduler --- denoiser.hpp:1132
+[I] sampling using Euler method --- request.cpp:478
+[I] IMG2IMG --- image.cpp:201
+[I] target t_enc is 0 steps --- image.cpp:245
+[I] taesd build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 35 tensors in 1 files (2.33 MB), taking 0.00s --- model_loader.cpp:1086
+  |########                                          | 10/67 -   0.00MB/s[K  |##################################################| 67/67 -   0.02MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] encode_first_stage completed, taking 9.09s --- image.cpp:509
+[I] clip build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1034
+  |##################################################| 196/196 - 444.72MB/s[K
+[I] loading tensors completed, taking 0.36s (read: 0.18s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.02s) --- model_loader.cpp:1442
+[I] get_learned_condition completed, taking 3.61s --- image.cpp:664
+[I] generating image: 1/1 - seed 42 --- image.cpp:1005
+[I] unet build cached graph cut plan done (taking 4 ms) --- ggml_graph_cut.cpp:1034
+  |##                                                |  11/280 -   3.31MB/s[K  |#####################                             | 114/280 - 287.14MB/s[K  |########################                          | 132/280 - 258.51MB/s[K  |################################                  | 178/280 - 302.62MB/s[K  |############################################      | 246/280 - 453.43MB/s[K  |##################################################| 280/280 - 483.85MB/s[K
+[I] loading tensors completed, taking 1.01s (read: 0.74s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.14s) --- model_loader.cpp:1442
+  |==================================================| 1/1 -  25.28s/it[K
+[I] sampling completed, taking 25.28s --- image.cpp:1038
+[I] generating 1 latent images completed, taking 25.28s --- image.cpp:1052
+[I] decoding 1 latents --- image.cpp:689
+[I] taesd build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 35 tensors in 1 files (2.33 MB), taking 0.00s --- model_loader.cpp:1086
+  |###########                                       | 14/67 -   0.06MB/s[K  |##################################################| 67/67 -   0.02MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] latent 1 decoded, taking 10.38s --- image.cpp:755
+[I] decode_first_stage completed, taking 10.38s --- image.cpp:759
+[I] generate_image completed in 48.57s --- image.cpp:1227
+[I] save result image 0 to 'sketch_sdxs.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579
+
+real	0m55.287s
+user	2m29.139s
+sys	0m5.364s

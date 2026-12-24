@@ -1,0 +1,11 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] load models/upscale_models/RealESRGAN_x4plus_anime_6B.pth using torch zip format --- model_loader.cpp:229
+[I] Upscaler architecture: esrgan, weight type: f16 --- image_upscale.cpp:96
+[I] upscaling from (256 x 256) to (1024 x 1024) --- upscaler.cpp:72
+[I] esrgan build cached graph cut plan done (taking 6 ms) --- ggml_graph_cut.cpp:1034
+  |=====>                                            | 1/9 -  36.31s/it - ETA 04:50[K  |===========>                                      | 2/9 -  35.39s/it - ETA 04:10[K  |================>                                 | 3/9 -  35.58s/it - ETA 03:34[K  |======================>                           | 4/9 -  35.02s/it - ETA 02:57[K  |===========================>                      | 5/9 -  33.16s/it - ETA 02:20[K  |=================================>                | 6/9 -  33.89s/it - ETA 01:44[K  |======================================>           | 7/9 -  32.97s/it - ETA 01:09[K  |============================================>     | 8/9 -  32.51s/it - ETA 00:34[K  |==================================================| 9/9 -  33.25s/it[K
+[I] input_image_tensor upscaled, taking 308.13s --- upscaler.cpp:83
+[I] save result image 0 to 'test_hyper_sd_256_upscale1024.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579

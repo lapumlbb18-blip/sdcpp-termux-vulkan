@@ -1,0 +1,53 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] loading model from 'models/sd_turbo_q8_0.gguf' --- diffusion_engine.cpp:690
+[I] load models/sd_turbo_q8_0.gguf using gguf format --- model_loader.cpp:220
+[I] Version: SD 2.x  --- diffusion_engine.cpp:982
+[I] auto-fit plan: --- backend_fit.cpp:335
+[I]   devices: --- backend_fit.cpp:336
+[I]     Vulkan0      Mali-G57 MC2                     free   7713 MiB, budget   7201 MiB --- backend_fit.cpp:340
+[I]     RAM          free   3502 MiB, params budget   1454 MiB --- backend_fit.cpp:346
+[I]   compute-device weight cache priority: diffusion > te > vae --- backend_fit.cpp:348
+[I]   components (params: compute device -> RAM -> other GPU -> disk): --- backend_fit.cpp:349
+[I]     DiT          params   1388 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     Conditioner  params    501 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     VAE          params    159 MiB, compute reserve  1024 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I] auto-fit: --backend "vulkan0" --- backend_fit.cpp:489
+[I] Weight type stat:                      f32: 544  |     f16: 140  |    q8_0: 545   --- diffusion_engine.cpp:1560
+[I] Conditioner weight type stat:          f32: 123  |     f16: 1    |    q8_0: 170   --- diffusion_engine.cpp:1561
+[I] Diffusion model weight type stat:      f32: 297  |     f16: 66   |    q8_0: 323   --- diffusion_engine.cpp:1562
+[I] VAE weight type stat:                  f32: 124  |     f16: 72   |    q8_0: 52    --- diffusion_engine.cpp:1563
+[I] using mmap for 'models/sd_turbo_q8_0.gguf' --- model_loader.cpp:937
+[I] using VAE for encoding / decoding --- model_builders.cpp:226
+[I] vae decoder: ch = 128 --- auto_encoder_kl.hpp:529
+[W] flash attention auto: Vulkan0 -> off (probe time budget exhausted) --- flash_attn.cpp:95
+[I] conv2d direct auto: Vulkan0 -> off (probe: im2col 15.259 ms, direct 28.860 ms) --- conv_direct.cpp:83
+[I] conv3d direct auto: Vulkan0 -> off (probe: im2col 39.669 ms, direct 58.076 ms) --- conv_direct.cpp:83
+[I] total params memory size = 2049.08MB (VRAM 2049.08MB, RAM 0.00MB): text_encoders 500.53MB(VRAM), diffusion_model 1388.87MB(VRAM), vae 159.68MB(VRAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1445
+[I] unet build cached graph cut plan done (taking 12 ms) --- ggml_graph_cut.cpp:1034
+  |#                                                 |   7/686 -   0.00MB/s[K  |############                                      | 158/686 - 211.49MB/s[K  |###############                                   | 195/686 - 201.32MB/s[K  |###################                               | 252/686 - 468.15MB/s[K  |#####################                             | 286/686 - 398.59MB/s[K  |#######################                           | 308/686 - 396.79MB/s[K  |##########################                        | 355/686 - 443.77MB/s[K  |###############################                   | 422/686 - 434.38MB/s[K  |################################                  | 431/686 - 403.77MB/s[K  |##################################                | 462/686 - 444.89MB/s[K  |#####################################             | 498/686 - 450.45MB/s[K  |######################################            | 512/686 - 474.03MB/s[K  |##########################################        | 568/686 - 471.36MB/s[K  |################################################  | 647/686 - 514.14MB/s[K  |##################################################| 686/686 - 494.16MB/s[K
+[I] loading tensors completed, taking 2.81s (read: 2.23s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.39s) --- model_loader.cpp:1442
+[I] running in eps-prediction mode --- diffusion_engine.cpp:1474
+[I] generate_image 512x512 --- image.cpp:954
+[I] get_sigmas with discrete scheduler --- denoiser.hpp:1132
+[I] sampling using Euler method --- request.cpp:478
+[I] clip build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1034
+  |##                                                |   7/280 -   0.00MB/s[K  |################                                  |  88/280 - 313.71MB/s[K  |###############################                   | 172/280 - 381.46MB/s[K  |###############################################   | 258/280 - 410.29MB/s[K  |##################################################| 280/280 - 443.49MB/s[K
+[I] loading tensors completed, taking 1.10s (read: 0.63s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.06s) --- model_loader.cpp:1442
+[I] get_learned_condition completed, taking 8.71s --- image.cpp:664
+[I] generating image: 1/1 - seed 42 --- image.cpp:1005
+[I] unet build cached graph cut plan done (taking 13 ms) --- ggml_graph_cut.cpp:1034
+  |============>                                     | 1/4 - 182.12s/it - ETA 09:06[K  |=========================>                        | 2/4 - 178.92s/it - ETA 06:01[K  |=====================================>            | 3/4 - 178.86s/it - ETA 02:59[K  |==================================================| 4/4 - 175.38s/it[K
+[I] sampling completed, taking 715.28s --- image.cpp:1038
+[I] generating 1 latent images completed, taking 715.29s --- image.cpp:1052
+[I] decoding 1 latents --- image.cpp:689
+[I] vae build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:1034
+  |############################################      | 123/140 - 214.91MB/s[K  |##################################################| 140/140 - 230.89MB/s[K
+[I] loading tensors completed, taking 0.41s (read: 0.16s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.06s) --- model_loader.cpp:1442
+  |=====>                                            | 1/9 -  77.28s/it - ETA 10:18[K  |===========>                                      | 2/9 -  75.75s/it - ETA 08:55[K  |================>                                 | 3/9 -  74.74s/it - ETA 07:35[K  |======================>                           | 4/9 -  78.19s/it - ETA 06:22[K  |===========================>                      | 5/9 -  75.60s/it - ETA 05:05[K  |=================================>                | 6/9 -  77.84s/it - ETA 03:49[K  |======================================>           | 7/9 -  77.67s/it - ETA 02:33[K  |============================================>     | 8/9 -  79.00s/it - ETA 01:17[K  |==================================================| 9/9 -  77.25s/it[K
+[I] latent 1 decoded, taking 693.33s --- image.cpp:755
+[I] decode_first_stage completed, taking 693.33s --- image.cpp:759
+[I] generate_image completed in 1417.36s --- image.cpp:1227
+[I] save result image 0 to 'test_sd_turbo_q8_512_4step.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579

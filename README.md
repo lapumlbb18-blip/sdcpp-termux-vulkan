@@ -21,6 +21,8 @@ los documentos, scripts y parches generados durante la sesión de evaluación
 | [`demos_compute/`](demos_compute/) | Suite de benchmarks Vulkan (compute + graphics): ALU pico, GEMM/conv, probe conv-direct, framegen, PBR, raymarch — fuentes y `build.sh` |
 | [`parches/`](parches/) | `patch-top.diff` (repo principal) y `patch-ggml.diff` (submodule ggml): Vulkan 1.1 + fix Android queue |
 | [`scripts/`](scripts/) | `tae_matrix.sh` / `tae_compare.py`: matriz de comparación TAE vs VAE completo (PSNR, nitidez) |
+| [`binarios/`](binarios/) | `sd-cli.zip` y `sd-server.zip` (build Vulkan 1.1, `532d2c1` + parches; comprimidos con `zip -9`) |
+| [`imagenes/`](imagenes/) | ~97 imágenes de resultados de la sesión (TAE vs VAE, LoRAs, recetas R1-R5, matriz T12) |
 
 ## Resumen de hallazgos clave
 
@@ -47,6 +49,10 @@ completos listos para copiar con sus tiempos medidos y alternativas por caso.
    (porte Vulkan 1.1 + fix del queue de Android en ggml).
 3. Compilar con NDK Termux (clang, aarch64, API 24+), detalles en
    `guias/INFORME-vulkan-1.1.md`.
+
+**Binarios ya compilados:** `binarios/sd-cli.zip` y `binarios/sd-server.zip`
+— descomprimir en el directorio de trabajo del árbol compilado
+(`unzip binarios/sd-cli.zip -d build-vulkan/bin/`).
 
 ## Dispositivo de medición
 

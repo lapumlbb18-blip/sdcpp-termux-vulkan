@@ -1,0 +1,51 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] loading model from 'models/nitrosd-vibrant_q8_0.gguf' --- diffusion_engine.cpp:690
+[I] load models/nitrosd-vibrant_q8_0.gguf using gguf format --- model_loader.cpp:220
+[I] loading tae from 'models/vae/taesdxl.safetensors' --- diffusion_engine.cpp:776
+[I] load models/vae/taesdxl.safetensors using safetensors format --- model_loader.cpp:226
+[I] Version: SDXL  --- diffusion_engine.cpp:982
+[I] Weight type stat:                      f32: 258  |     f16: 1133 |    q8_0: 1384  --- diffusion_engine.cpp:1560
+[I] Conditioner weight type stat:          f16: 354  |    q8_0: 359   --- diffusion_engine.cpp:1561
+[I] Diffusion model weight type stat:      f16: 707  |    q8_0: 973   --- diffusion_engine.cpp:1562
+[I] VAE weight type stat:                  f32: 124  |     f16: 72   |    q8_0: 52    --- diffusion_engine.cpp:1563
+[I] using mmap for 'models/nitrosd-vibrant_q8_0.gguf' --- model_loader.cpp:937
+[I] using mmap for 'models/vae/taesdxl.safetensors' --- model_loader.cpp:937
+[I] using TAE for encoding / decoding --- model_builders.cpp:223
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:70
+[W] flash attention auto: Vulkan0 -> off (probe time budget exhausted) --- flash_attn.cpp:95
+[I] total params memory size = 3771.80MB (VRAM 2936.36MB, RAM 835.45MB): text_encoders 835.45MB(RAM), diffusion_model 2931.68MB(VRAM), vae 4.67MB(VRAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1445
+[I] running in eps-prediction mode --- diffusion_engine.cpp:1474
+[I] generate_image 512x512 --- image.cpp:954
+[I] get_sigmas with SGM Uniform scheduler --- denoiser.hpp:1156
+[I] sampling using Euler A method --- request.cpp:478
+[I] clip build cached graph cut plan done (taking 2 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 67 tensors in 1 files (117.34 MB), taking 0.00s --- model_loader.cpp:1086
+  |##                                                |   6/178 -   0.00MB/s[K  |##################################################| 178/178 -   1.21MB/s[K
+[I] loading tensors completed, taking 0.21s (read: 0.02s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] clip build cached graph cut plan done (taking 14 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 187 tensors in 1 files (681.66 MB), taking 0.00s --- model_loader.cpp:1086
+  |##################################################| 498/498 -   4.60MB/s[K
+[I] loading tensors completed, taking 0.22s (read: 0.06s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] clip build cached graph cut plan done (taking 15 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 6 tensors in 1 files (19.92 MB), taking 0.00s --- model_loader.cpp:1086
+  |##################################################| 19/19 -   7.18MB/s[K
+[I] loading tensors completed, taking 0.24s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] get_learned_condition completed, taking 8.43s --- image.cpp:664
+[I] generating image: 1/1 - seed 42 --- image.cpp:1005
+[I] unet build cached graph cut plan done (taking 77 ms) --- ggml_graph_cut.cpp:1034
+  |#                                                 |    5/1680 -   0.00MB/s[K  |#####                                             |  149/1680 - 295.61MB/s[K  |#######                                           |  202/1680 - 324.85MB/s[K  |########                                          |  246/1680 - 364.95MB/s[K  |##########                                        |  303/1680 - 430.46MB/s[K  |###########                                       |  354/1680 - 429.71MB/s[K  |#############                                     |  409/1680 - 434.45MB/s[K  |##############                                    |  450/1680 - 447.43MB/s[K  |################                                  |  510/1680 - 462.57MB/s[K  |#################                                 |  565/1680 - 466.53MB/s[K  |###################                               |  619/1680 - 467.16MB/s[K  |####################                              |  660/1680 - 452.29MB/s[K  |######################                            |  708/1680 - 474.88MB/s[K  |#######################                           |  763/1680 - 471.99MB/s[K  |#########################                         |  813/1680 - 467.63MB/s[K  |#########################                         |  837/1680 - 450.67MB/s[K  |##########################                        |  867/1680 - 431.64MB/s[K  |###########################                       |  898/1680 - 447.23MB/s[K  |#############################                     |  951/1680 - 446.08MB/s[K  |##############################                    | 1000/1680 - 458.79MB/s[K  |################################                  | 1056/1680 - 460.91MB/s[K  |#################################                 | 1093/1680 - 451.03MB/s[K  |##################################                | 1138/1680 - 454.28MB/s[K  |####################################              | 1188/1680 - 454.66MB/s[K  |#####################################             | 1218/1680 - 447.93MB/s[K  |######################################            | 1268/1680 - 457.18MB/s[K  |#######################################           | 1310/1680 - 450.30MB/s[K  |#########################################         | 1350/1680 - 451.87MB/s[K  |##########################################        | 1408/1680 - 461.23MB/s[K  |############################################      | 1467/1680 - 460.80MB/s[K  |##############################################    | 1541/1680 - 459.12MB/s[K  |################################################# | 1614/1680 - 456.02MB/s[K  |##################################################| 1680/1680 - 453.59MB/s[K
+[I] loading tensors completed, taking 6.46s (read: 5.62s, memcpy: 0.00s, convert: 0.01s, copy_to_backend: 0.62s) --- model_loader.cpp:1442
+  |==================================================| 1/1 - 131.91s/it[K
+[I] sampling completed, taking 131.92s --- image.cpp:1038
+[I] generating 1 latent images completed, taking 131.92s --- image.cpp:1052
+[I] decoding 1 latents --- image.cpp:689
+[I] taesd build cached graph cut plan done (taking 3 ms) --- ggml_graph_cut.cpp:1034
+  |##################################################| 67/67 -  21.49MB/s[K
+[I] loading tensors completed, taking 0.22s (read: 0.01s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] latent 1 decoded, taking 22.24s --- image.cpp:755
+[I] decode_first_stage completed, taking 22.24s --- image.cpp:759
+[I] generate_image completed in 162.65s --- image.cpp:1227
+[I] save result image 0 to 'models/rec_r3b_vib512.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579

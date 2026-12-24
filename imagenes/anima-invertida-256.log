@@ -1,0 +1,50 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] loading diffusion model from 'models/anima-turbo/anima-turbo-v1.1-Q8_0.gguf' --- diffusion_engine.cpp:697
+[I] load models/anima-turbo/anima-turbo-v1.1-Q8_0.gguf using gguf format --- model_loader.cpp:220
+[I] loading llm from 'models/anima-turbo/Qwen3-0.6B-Base.Q4_K_M.gguf' --- diffusion_engine.cpp:754
+[I] load models/anima-turbo/Qwen3-0.6B-Base.Q4_K_M.gguf using gguf format --- model_loader.cpp:220
+[I] loading vae from 'models/anima-turbo/qwen_image_vae.safetensors' --- diffusion_engine.cpp:768
+[I] load models/anima-turbo/qwen_image_vae.safetensors using safetensors format --- model_loader.cpp:226
+[I] Version: Anima  --- diffusion_engine.cpp:982
+[I] Weight type stat:                      f32: 282  |    q8_0: 510  |    q4_K: 168  |    q6_K: 29   |    bf16: 200   --- diffusion_engine.cpp:1560
+[I] Conditioner weight type stat:          f32: 113  |    q4_K: 168  |    q6_K: 29    --- diffusion_engine.cpp:1561
+[I] Diffusion model weight type stat:      f32: 169  |    q8_0: 510  |    bf16: 6     --- diffusion_engine.cpp:1562
+[I] VAE weight type stat:                 bf16: 194   --- diffusion_engine.cpp:1563
+[I] using mmap for 'models/anima-turbo/anima-turbo-v1.1-Q8_0.gguf' --- model_loader.cpp:937
+[I] using mmap for 'models/anima-turbo/Qwen3-0.6B-Base.Q4_K_M.gguf' --- model_loader.cpp:937
+[I] using mmap for 'models/anima-turbo/qwen_image_vae.safetensors' --- model_loader.cpp:937
+[I] using VAE for encoding / decoding --- model_builders.cpp:226
+[W] flash attention auto: Vulkan0 -> off (probe time budget exhausted) --- flash_attn.cpp:95
+[I] conv2d direct auto: Vulkan0 -> off (probe: im2col 14.503 ms, direct 26.846 ms) --- conv_direct.cpp:83
+[I] conv3d direct auto: Vulkan0 -> off (probe: im2col 42.793 ms, direct 66.450 ms) --- conv_direct.cpp:83
+[I] total params memory size = 2750.43MB (VRAM 0.00MB, RAM 2750.43MB): text_encoders 372.65MB(RAM), diffusion_model 2135.68MB(RAM), vae 242.10MB(RAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1445
+[I] running in FLOW mode --- diffusion_engine.cpp:1485
+[I] generate_image 256x256 --- image.cpp:954
+[I] Using 'cosmos_reference' preset for reference images --- diffusion_engine.cpp:3172
+[I] get_sigmas with discrete scheduler --- denoiser.hpp:1132
+[I] sampling using Euler method --- request.cpp:478
+[I] qwen3 build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 310 tensors in 1 files (372.65 MB), taking 0.00s --- model_loader.cpp:1086
+  |##########                                        |  58/310 -   0.00MB/s[K  |##################################################| 310/310 -   0.00MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] get_learned_condition completed, taking 8.47s --- image.cpp:664
+[I] generating image: 1/1 - seed 42 --- image.cpp:1005
+[I] anima build cached graph cut plan done (taking 18 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 685 tensors in 1 files (2135.68 MB), taking 0.00s --- model_loader.cpp:1086
+  |###############                                   | 192/685 -   0.00MB/s[K  |##################################################| 685/685 -   0.00MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+  |============>                                     | 1/4 -  84.92s/it - ETA 04:14[K  |=========================>                        | 2/4 -  76.73s/it - ETA 02:41[K  |=====================================>            | 3/4 -  76.06s/it - ETA 01:19[K  |==================================================| 4/4 -  76.13s/it[K
+[I] sampling completed, taking 313.85s --- image.cpp:1038
+[I] generating 1 latent images completed, taking 313.85s --- image.cpp:1052
+[I] decoding 1 latents --- image.cpp:689
+[I] wan_vae build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:1034
+[I] memory-mapped 0 tensors in 0 files (0.00 MB), taking 0.00s --- model_loader.cpp:1086
+  |#                                                 |   2/104 -   0.00MB/s[K  |##########################                        |  53/104 - 138.65MB/s[K  |##################################################| 104/104 - 261.85MB/s[K
+[I] loading tensors completed, taking 0.52s (read: 0.18s, memcpy: 0.00s, convert: 0.18s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] latent 1 decoded, taking 59.69s --- image.cpp:755
+[I] decode_first_stage completed, taking 59.69s --- image.cpp:759
+[I] generate_image completed in 382.03s --- image.cpp:1227
+[I] save result image 0 to 'test_anima_invertida_256.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579

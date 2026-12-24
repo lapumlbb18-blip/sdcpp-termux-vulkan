@@ -1,0 +1,53 @@
+ggml_vulkan: WARNING: Instance extension VK_EXT_debug_utils not found.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G57 MC2 (Mali-G57 MC2) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 0 | matrix cores: none
+[I] loading model from 'models/sdxs-09/sdxs09_q8_0.gguf' --- diffusion_engine.cpp:690
+[I] load models/sdxs-09/sdxs09_q8_0.gguf using gguf format --- model_loader.cpp:220
+[I] Version: SDXS (09)  --- diffusion_engine.cpp:982
+[I] auto-fit plan: --- backend_fit.cpp:335
+[I]   devices: --- backend_fit.cpp:336
+[I]     Vulkan0      Mali-G57 MC2                     free   7713 MiB, budget   7201 MiB --- backend_fit.cpp:340
+[I]     RAM          free   3613 MiB, params budget   1565 MiB --- backend_fit.cpp:346
+[I]   compute-device weight cache priority: diffusion > te > vae --- backend_fit.cpp:348
+[I]   components (params: compute device -> RAM -> other GPU -> disk): --- backend_fit.cpp:349
+[I]     DiT          params    489 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     Conditioner  params    390 MiB, compute reserve  2048 MiB -> compute Vulkan0, params Vulkan0 --- backend_fit.cpp:360
+[I]     VAE          params      4 MiB, compute reserve  1024 MiB -> compute CPU, params cpu --- backend_fit.cpp:360
+[I] auto-fit: --backend "vae=cpu,vulkan0" --params-backend "vae=cpu" --- backend_fit.cpp:489
+[I] Weight type stat:                      f16: 438  |    q8_0: 334   --- diffusion_engine.cpp:1560
+[I] Conditioner weight type stat:          f16: 118  |    q8_0: 162   --- diffusion_engine.cpp:1561
+[I] Diffusion model weight type stat:      f16: 186  |    q8_0: 172   --- diffusion_engine.cpp:1562
+[I] VAE weight type stat:              --- diffusion_engine.cpp:1563
+[I] using TAE for encoding / decoding --- model_builders.cpp:223
+[W] flash attention auto: Vulkan0 -> off (probe time budget exhausted) --- flash_attn.cpp:95
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:70
+[I] conv2d direct auto: Vulkan0 -> off (probe: im2col 11.879 ms, direct 20.098 ms) --- conv_direct.cpp:83
+[I] conv3d direct auto: Vulkan0 -> off (probe: im2col 38.546 ms, direct 54.776 ms) --- conv_direct.cpp:83
+[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:90
+[I] conv3d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:90
+[I] total params memory size = 933.73MB (VRAM 929.06MB, RAM 4.67MB): text_encoders 439.28MB(VRAM), diffusion_model 489.79MB(VRAM), vae 4.67MB(RAM), controlnet 0.00MB(N/A), extensions 0.00MB(N/A) --- diffusion_engine.cpp:1445
+[I] unet build cached graph cut plan done (taking 6 ms) --- ggml_graph_cut.cpp:1034
+  |##                                                |   9/358 -   2.90MB/s[K  |####################                              | 141/358 - 320.29MB/s[K  |################################################# | 345/358 -   1.05GB/s[K  |##################################################| 358/358 - 803.53MB/s[K
+[I] loading tensors completed, taking 0.61s (read: 0.25s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.14s) --- model_loader.cpp:1442
+[I] running in eps-prediction mode --- diffusion_engine.cpp:1474
+[I] generate_image 512x512 --- image.cpp:954
+[I] get_sigmas with discrete scheduler --- denoiser.hpp:1132
+[I] sampling using Euler A method --- request.cpp:478
+[I] clip build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1034
+  |##                                                |   8/280 -   0.37MB/s[K  |###################                               | 104/280 - 394.89MB/s[K  |##################################                | 188/280 - 420.42MB/s[K  |##################################################| 277/280 - 434.41MB/s[K  |##################################################| 280/280 - 483.15MB/s[K
+[I] loading tensors completed, taking 0.81s (read: 0.58s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.04s) --- model_loader.cpp:1442
+[I] get_learned_condition completed, taking 7.01s --- image.cpp:664
+[I] generating image: 1/1 - seed 42 --- image.cpp:1005
+[I] unet build cached graph cut plan done (taking 5 ms) --- ggml_graph_cut.cpp:1034
+  |==================================================| 1/1 -  32.00s/it[K
+[I] sampling completed, taking 32.01s --- image.cpp:1038
+[I] generating 1 latent images completed, taking 32.01s --- image.cpp:1052
+[I] decoding 1 latents --- image.cpp:689
+[I] taesd build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:1034
+  |#############                                     | 17/67 -  54.05MB/s[K  |##################################################| 67/67 -  11.37MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1442
+[I] latent 1 decoded, taking 9.99s --- image.cpp:755
+[I] decode_first_stage completed, taking 9.99s --- image.cpp:759
+[I] generate_image completed in 49.04s --- image.cpp:1227
+[I] save result image 0 to 'test_sdxs09_q8_vaecpu.png' (success) --- main.cpp:501
+[I] 1/1 images saved --- main.cpp:579

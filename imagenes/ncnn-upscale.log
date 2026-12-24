@@ -1,0 +1,13 @@
+[0 Mali-G57 MC2]  queueC=0[2]  queueG=0[2]  queueT=0[2]
+[0 Mali-G57 MC2]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 Mali-G57 MC2]  fp16-p/s/a=1/1/1  int8-p/s/a=1/1/1
+[0 Mali-G57 MC2]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+0.00%
+25.00%
+50.00%
+75.00%
+test_hyper_sd_256_gpuvae.png -> test_hyper_sd_256_ncnn.png done
+
+real	0m43.402s
+user	0m4.172s
+sys	0m1.932s
