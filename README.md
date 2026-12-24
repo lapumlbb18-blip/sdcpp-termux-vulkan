@@ -2,8 +2,8 @@
 
 Guías, suite de compute shaders y parches para correr **stable-diffusion.cpp**
 con backend **Vulkan** en **Termux/Android (ARM)** — evaluados sobre un
-**Mali-G57 MC2** (Vulkan 1.1.177, driver propietario v1.r32p1, UMA 7.5 GiB,
-8 núcleos @ 2.0 GHz).
+**Infinix Note 12** con GPU **Mali-G57 MC2** (Vulkan 1.1.177, driver
+propietario v1.r32p1, UMA 7.5 GiB, 8 núcleos @ 2.0 GHz).
 
 Este repo **no** contiene el código de stable-diffusion.cpp ni binarios: solo
 los documentos, scripts y parches generados durante la sesión de evaluación
@@ -37,6 +37,41 @@ los documentos, scripts y parches generados durante la sesión de evaluación
 - Límites por modelo: SDXS 1–2 steps (≥3 = mush, H34), NitroFusion 1–4 steps
   (`sgm_uniform --timestep-shift 500 --cfg-scale 1`), Turbo 1 step (`ays`).
 
+## Galería destacada — Infinix Note 12 · Mali-G57 MC2
+
+Las dos imágenes de **NitroFusion** con mejor estilo visual de la sesión
+(prompt T3, seed 42, 512², cfg 1):
+
+### 🎨 `fullvae_r512_s4.png` — el mejor estilo visual (VAE completo)
+
+![NitroFusion vibrant q8, 512², 4 steps, VAE completo](imagenes/fullvae_r512_s4.png)
+
+- **NitroFusion vibrant q8 · 512² × 4 steps · VAE completo · seed 42**
+- Tiempo total **842.92 s**: cond 32.67 + sampling **490.27** + decode VAE
+  **319.90 s** — la imagen más nítida y limpia de toda la matriz T12.
+- Con la receta actual (taesdxl + `vae=on` + `te=cpu`) el mismo shot baja a
+  **~512 s** (decode 320 → 22 s, cond 33 → 8 s).
+
+### ⚡ `nitro_vibrant_512_tae.png` — estilo vibrante en 1 paso
+
+![NitroFusion vibrant q4, 512², 1 step, TAE](imagenes/nitro_vibrant_512_tae.png)
+
+- **NitroFusion vibrant q4 · 512² × 1 step · TAE · sgm_uniform shift 500**
+- El morro algo torcido (q4, 1 paso) no le resta estilo — con **q8 + 3-4
+  steps** (misma familia) sale perfecto: ver el de arriba.
+
+### 🏎️ Contraste de velocidad: SDXS 512² (el más rápido a resolución completa)
+
+| Caso | Steps | **TOTAL** | Nota |
+|---|---|---|---|
+| **SDXS 512² (receta R2)** | 1 | **49.15 s** | mejor relación calidad/velocidad a 512² |
+| SDXS 512² (receta R2) | 2 | ~76 s | válido; ≥3 = mush (H34) |
+| NitroFusion + tae 512² | 1 | 162.65 s | más estilo, ×3.3 más lento |
+| NitroFusion + tae 512² | 4 | ~512 s | **máxima calidad visual** |
+
+> **Próximos pasos:** optimizar el pipeline y presentar nuevas imágenes con
+> LoRAs — especialmente **`gta_ish_sdxl`** (el combo GTA va a ser especial).
+
 ## Uso rápido (guías)
 
 Ver [`guias/GUIA_COMANDOS.md`](guias/GUIA_COMANDOS.md) — contiene los comandos
@@ -56,7 +91,7 @@ completos listos para copiar con sus tiempos medidos y alternativas por caso.
 
 ## Dispositivo de medición
 
-Mali-G57 MC2 · Vulkan 1.1.177 v1.r32p1 · Mesa userspace · UMA 7.53 GiB ·
+**Infinix Note 12** · Mali-G57 MC2 · Vulkan 1.1.177 v1.r32p1 · Mesa userspace · UMA 7.53 GiB ·
 8× Cortex-A76 @ 2.0 GHz · `multiDrawIndirect=0` · subgroups 32 ·
 `shaderFloat16=true` (pero sin ganancia medida) · ext
 `VK_KHR_shader_integer_dot_product` **ausente**.
